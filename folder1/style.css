@@ -1,0 +1,1264 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+    -webkit-touch-callout: none !important;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+body {
+    font-family: 'Press Start 2P', cursive;
+    overflow: hidden;
+    background: #000;
+    color: #fff;
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+}
+
+#gameContainer {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+}
+
+#gameCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    image-rendering: pixelated;
+    image-rendering: -moz-crisp-edges;
+    image-rendering: crisp-edges;
+    pointer-events: none;
+    position: relative;
+    z-index: 1;
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+}
+
+#ui {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    font-family: 'Press Start 2P', cursive;
+}
+
+.pixel-text {
+    font-family: 'Press Start 2P', cursive;
+    image-rendering: pixelated;
+    image-rendering: -moz-crisp-edges;
+    image-rendering: crisp-edges;
+}
+
+/* Health Bar */
+#healthBar {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    z-index: 100;
+    pointer-events: none;
+}
+
+.stat-label {
+    font-size: 10px;
+    margin-bottom: 5px;
+    color: #ff4444;
+    text-shadow: 2px 2px 0 #000;
+}
+
+.bar-container {
+    position: relative;
+    width: 200px;
+    height: 24px;
+    border: 3px solid #fff;
+    background: #333;
+    box-shadow: 0 0 10px rgba(255, 68, 68, 0.5);
+}
+
+.bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ff4444 0%, #ff8888 100%);
+    transition: width 0.3s ease;
+    box-shadow: inset 0 0 5px rgba(255, 255, 255, 0.3);
+    animation: healthGlow 2s ease-in-out infinite;
+}
+
+@keyframes healthGlow {
+    0%, 100% {
+        box-shadow: inset 0 0 5px rgba(255, 255, 255, 0.3), 0 0 10px rgba(255, 68, 68, 0.5);
+    }
+    50% {
+        box-shadow: inset 0 0 5px rgba(255, 255, 255, 0.3), 0 0 15px rgba(255, 68, 68, 0.8);
+    }
+}
+
+.bar-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 8px;
+    color: #fff;
+    text-shadow: 2px 2px 0 #000;
+    z-index: 1;
+}
+
+/* Coins */
+#coins {
+    position: absolute;
+    top: 240px;
+    right: 20px;
+    z-index: 100;
+    font-size: 16px;
+    color: #ffd700;
+    text-shadow: 2px 2px 0 #000;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    pointer-events: none;
+}
+
+.coin-icon {
+    font-size: 20px;
+    animation: coinSpin 2s linear infinite, coinFloat 3s ease-in-out infinite;
+    display: inline-block;
+}
+
+@keyframes coinSpin {
+    from { transform: rotateY(0deg); }
+    to { transform: rotateY(360deg); }
+}
+
+@keyframes coinFloat {
+    0%, 100% {
+        transform: translateY(0px) rotateY(0deg);
+    }
+    50% {
+        transform: translateY(-3px) rotateY(180deg);
+    }
+}
+
+/* Minimap */
+#minimap {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 200px;
+    height: 200px;
+    border: 3px solid #fff;
+    background: rgba(0, 0, 0, 0.8);
+    z-index: 100;
+    pointer-events: none;
+    box-shadow: 0 0 15px rgba(0, 255, 0, 0.5);
+}
+
+#minimapCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* Crosshair */
+/* Классный прицел в стиле FPS */
+#crosshair {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 30px;
+    height: 30px;
+    pointer-events: none;
+    z-index: 50;
+}
+
+/* Центральная точка */
+#crosshair {
+    background: radial-gradient(circle, #00ffff 0%, rgba(0, 255, 255, 0.3) 40%, transparent 70%);
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    box-shadow: 0 0 4px rgba(0, 255, 255, 1),
+                0 0 8px rgba(0, 255, 255, 0.8),
+                0 0 12px rgba(0, 255, 255, 0.5);
+    animation: crosshairPulse 1.5s ease-in-out infinite;
+}
+
+/* Горизонтальные линии */
+#crosshair::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 24px;
+    height: 2px;
+    transform: translate(-50%, -50%);
+    background: linear-gradient(to right, 
+        transparent 0%, 
+        transparent 6px, 
+        #00ffff 6px, 
+        #00ffff 10px, 
+        transparent 10px, 
+        transparent 14px, 
+        #00ffff 14px, 
+        #00ffff 18px, 
+        transparent 18px, 
+        transparent 100%);
+    box-shadow: 0 0 4px rgba(0, 255, 255, 0.8),
+                0 0 8px rgba(0, 255, 255, 0.5);
+}
+
+/* Вертикальные линии */
+#crosshair::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 2px;
+    height: 24px;
+    transform: translate(-50%, -50%);
+    background: linear-gradient(to bottom, 
+        transparent 0%, 
+        transparent 6px, 
+        #00ffff 6px, 
+        #00ffff 10px, 
+        transparent 10px, 
+        transparent 14px, 
+        #00ffff 14px, 
+        #00ffff 18px, 
+        transparent 18px, 
+        transparent 100%);
+    box-shadow: 0 0 4px rgba(0, 255, 255, 0.8),
+                0 0 8px rgba(0, 255, 255, 0.5);
+}
+
+@keyframes crosshairPulse {
+    0%, 100% {
+        opacity: 0.85;
+        transform: translate(-50%, -50%) scale(1);
+    }
+    50% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.1);
+    }
+}
+
+/* Weapon */
+#weapon {
+    position: absolute;
+    bottom: 30px;
+    right: 50px;
+    z-index: 100;
+    pointer-events: none;
+}
+
+/* Weapon Bat (улучшенная деревянная бита) */
+#weaponBat {
+    position: relative;
+    width: 140px;
+    height: 220px;
+    transform-origin: bottom center;
+}
+
+.weapon-hand {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 24px;
+    height: 70px;
+    background: linear-gradient(180deg, #e8c49a 0%, #d4a574 20%, #c49464 100%);
+    border-radius: 12px;
+    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.6), inset -2px 0 4px rgba(255, 255, 255, 0.2);
+}
+
+.weapon-club {
+    position: absolute;
+    bottom: 65px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 42px;
+    height: 100px;
+    background: linear-gradient(180deg, #9b7f57 0%, #8b6f47 30%, #654321 100%);
+    border-radius: 21px 21px 8px 8px;
+    box-shadow: 4px 4px 8px rgba(0, 0, 0, 0.7), inset 2px 2px 4px rgba(255, 255, 255, 0.1);
+}
+
+.weapon-club::before {
+    content: '';
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 30px;
+    background: linear-gradient(180deg, #7d5c41 0%, #6d4c41 50%, #5d4037 100%);
+    border-radius: 30px 30px 18px 18px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.weapon-club::after {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 50px;
+    height: 8px;
+    background: #4a2f1f;
+    border-radius: 4px;
+}
+
+.ammo {
+    font-size: 12px;
+    color: #fff;
+    text-shadow: 2px 2px 0 #000, 0 0 10px #ff4444;
+    position: absolute;
+    bottom: -20px;
+    right: 0;
+}
+
+/* Weapon Pistol */
+.weapon-pistol {
+    position: relative;
+    width: 130px;
+    height: 170px;
+    transform-origin: bottom center;
+}
+
+.weapon-pistol .weapon-hand {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 30px;
+    height: 65px;
+    background: linear-gradient(180deg, #e8c49a 0%, #d4a574 20%, #c49464 100%);
+    border-radius: 15px;
+    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.6), inset -2px 0 4px rgba(255, 255, 255, 0.2);
+}
+
+.weapon-pistol .weapon-hand::before {
+    content: '';
+    position: absolute;
+    top: 5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 20px;
+    height: 3px;
+    background: #1a1a1a;
+    border-radius: 2px;
+}
+
+.weapon-pistol .weapon-body {
+    position: absolute;
+    bottom: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 85px;
+    height: 32px;
+    background: linear-gradient(180deg, #2a2a2a 0%, #1a1a1a 50%, #0a0a0a 100%);
+    border-radius: 16px;
+    box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.8), inset 0 0 4px rgba(255, 255, 255, 0.1);
+}
+
+.weapon-pistol .weapon-body::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 10px;
+    width: 8px;
+    height: 8px;
+    background: #0a0a0a;
+    border-radius: 50%;
+    box-shadow: inset 0 0 2px rgba(255, 255, 255, 0.1);
+}
+
+.weapon-pistol .weapon-barrel {
+    position: absolute;
+    bottom: 87px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 55px;
+    height: 14px;
+    background: linear-gradient(180deg, #3a3a3a 0%, #2a2a2a 100%);
+    border-radius: 7px;
+    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.7), inset 0 0 3px rgba(0, 0, 0, 0.5);
+}
+
+.weapon-pistol .weapon-barrel::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent 0%, #1a1a1a 20%, #1a1a1a 80%, transparent 100%);
+}
+
+/* Weapon Rifle */
+.weapon-rifle {
+    position: relative;
+    width: 220px;
+    height: 190px;
+    transform-origin: bottom center;
+}
+
+.weapon-rifle .weapon-hand {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 32px;
+    height: 70px;
+    background: linear-gradient(180deg, #e8c49a 0%, #d4a574 20%, #c49464 100%);
+    border-radius: 16px;
+    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.6), inset -2px 0 4px rgba(255, 255, 255, 0.2);
+}
+
+.weapon-rifle .weapon-hand::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 22px;
+    height: 4px;
+    background: #1a1a1a;
+    border-radius: 2px;
+}
+
+.weapon-rifle .weapon-body {
+    position: absolute;
+    bottom: 65px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 170px;
+    height: 38px;
+    background: linear-gradient(180deg, #2a2a2a 0%, #1a1a1a 50%, #0a0a0a 100%);
+    border-radius: 19px;
+    box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.8), inset 0 0 4px rgba(255, 255, 255, 0.1);
+}
+
+.weapon-rifle .weapon-body::before {
+    content: '';
+    position: absolute;
+    top: 10px;
+    left: 15px;
+    width: 12px;
+    height: 12px;
+    background: #0a0a0a;
+    border-radius: 50%;
+    box-shadow: inset 0 0 2px rgba(255, 255, 255, 0.1);
+}
+
+.weapon-rifle .weapon-body::after {
+    content: '';
+    position: absolute;
+    top: 5px;
+    right: 20px;
+    width: 25px;
+    height: 28px;
+    background: linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%);
+    border-radius: 4px;
+    box-shadow: inset 0 0 3px rgba(0, 0, 0, 0.8);
+}
+
+.weapon-rifle .weapon-barrel {
+    position: absolute;
+    bottom: 98px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 150px;
+    height: 16px;
+    background: linear-gradient(180deg, #3a3a3a 0%, #2a2a2a 100%);
+    border-radius: 8px;
+    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.7), inset 0 0 3px rgba(0, 0, 0, 0.5);
+}
+
+.weapon-rifle .weapon-barrel::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 5px;
+    width: 8px;
+    height: 12px;
+    background: #1a1a1a;
+    border-radius: 2px;
+}
+
+.weapon-rifle .weapon-barrel::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent 0%, #1a1a1a 20%, #1a1a1a 80%, transparent 100%);
+}
+
+.weapon-rifle .weapon-stock {
+    position: absolute;
+    bottom: 45px;
+    right: 50%;
+    transform: translateX(50%);
+    width: 55px;
+    height: 28px;
+    background: linear-gradient(180deg, #4a2f1f 0%, #3a1f0f 100%);
+    border-radius: 14px;
+    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.7), inset 0 0 3px rgba(0, 0, 0, 0.5);
+}
+
+.weapon-rifle .weapon-stock::before {
+    content: '';
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    width: 8px;
+    height: 18px;
+    background: #2a1a0f;
+    border-radius: 2px;
+}
+
+/* Weapon Shotgun */
+.weapon-shotgun {
+    position: relative;
+    width: 170px;
+    height: 210px;
+    transform-origin: bottom center;
+}
+
+.weapon-shotgun .weapon-hand {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 34px;
+    height: 75px;
+    background: linear-gradient(180deg, #e8c49a 0%, #d4a574 20%, #c49464 100%);
+    border-radius: 17px;
+    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.6), inset -2px 0 4px rgba(255, 255, 255, 0.2);
+}
+
+.weapon-shotgun .weapon-hand::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 24px;
+    height: 4px;
+    background: #1a1a1a;
+    border-radius: 2px;
+}
+
+.weapon-shotgun .weapon-body {
+    position: absolute;
+    bottom: 70px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 125px;
+    height: 42px;
+    background: linear-gradient(180deg, #2a2a2a 0%, #1a1a1a 50%, #0a0a0a 100%);
+    border-radius: 21px;
+    box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.8), inset 0 0 4px rgba(255, 255, 255, 0.1);
+}
+
+.weapon-shotgun .weapon-body::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 12px;
+    width: 10px;
+    height: 10px;
+    background: #0a0a0a;
+    border-radius: 50%;
+    box-shadow: inset 0 0 2px rgba(255, 255, 255, 0.1);
+}
+
+.weapon-shotgun .weapon-barrel {
+    position: absolute;
+    bottom: 107px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 105px;
+    height: 20px;
+    background: linear-gradient(180deg, #3a3a3a 0%, #2a2a2a 100%);
+    border-radius: 10px;
+    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.7), inset 0 0 3px rgba(0, 0, 0, 0.5);
+}
+
+.weapon-shotgun .weapon-barrel::before {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 5px;
+    width: 12px;
+    height: 14px;
+    background: #1a1a1a;
+    border-radius: 2px;
+}
+
+.weapon-shotgun .weapon-barrel::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, transparent 0%, #1a1a1a 20%, #1a1a1a 80%, transparent 100%);
+}
+
+/* Weapon Sniper */
+.weapon-sniper {
+    position: relative;
+    width: 260px;
+    height: 210px;
+    transform-origin: bottom center;
+}
+
+.weapon-sniper .weapon-hand {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 32px;
+    height: 75px;
+    background: linear-gradient(180deg, #e8c49a 0%, #d4a574 20%, #c49464 100%);
+    border-radius: 16px;
+    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.6), inset -2px 0 4px rgba(255, 255, 255, 0.2);
+}
+
+.weapon-sniper .weapon-hand::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 22px;
+    height: 4px;
+    background: #1a1a1a;
+    border-radius: 2px;
+}
+
+.weapon-sniper .weapon-body {
+    position: absolute;
+    bottom: 70px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 210px;
+    height: 32px;
+    background: linear-gradient(180deg, #2a2a2a 0%, #1a1a1a 50%, #0a0a0a 100%);
+    border-radius: 16px;
+    box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.8), inset 0 0 4px rgba(255, 255, 255, 0.1);
+}
+
+.weapon-sniper .weapon-body::before {
+    content: '';
+    position: absolute;
+    top: 10px;
+    left: 15px;
+    width: 12px;
+    height: 12px;
+    background: #0a0a0a;
+    border-radius: 50%;
+    box-shadow: inset 0 0 2px rgba(255, 255, 255, 0.1);
+}
+
+.weapon-sniper .weapon-barrel {
+    position: absolute;
+    bottom: 97px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 190px;
+    height: 14px;
+    background: linear-gradient(180deg, #3a3a3a 0%, #2a2a2a 100%);
+    border-radius: 7px;
+    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.7), inset 0 0 3px rgba(0, 0, 0, 0.5);
+}
+
+.weapon-sniper .weapon-barrel::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 5px;
+    width: 8px;
+    height: 10px;
+    background: #1a1a1a;
+    border-radius: 2px;
+}
+
+.weapon-sniper .weapon-barrel::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent 0%, #1a1a1a 20%, #1a1a1a 80%, transparent 100%);
+}
+
+.weapon-sniper .weapon-scope {
+    position: absolute;
+    bottom: 115px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 70px;
+    height: 24px;
+    background: linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%);
+    border-radius: 12px;
+    box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.8), inset 0 0 4px rgba(0, 0, 0, 0.5);
+}
+
+.weapon-sniper .weapon-scope::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 50px;
+    height: 18px;
+    background: radial-gradient(circle, #0a0a0a 0%, transparent 70%);
+    border-radius: 9px;
+    box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.8);
+}
+
+.weapon-sniper .weapon-scope::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 30px;
+    height: 2px;
+    background: #00ffff;
+    box-shadow: 0 0 4px rgba(0, 255, 255, 0.8);
+}
+
+/* Weapons UI */
+.weapons-ui {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    z-index: 100;
+    pointer-events: none;
+}
+
+.weapon-ui-item {
+    background: rgba(0, 0, 0, 0.7);
+    border: 2px solid #555;
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 8px;
+    color: #aaa;
+    transition: all 0.2s;
+}
+
+.weapon-ui-item.active {
+    border-color: #ffd700;
+    background: rgba(255, 215, 0, 0.2);
+    color: #ffd700;
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+}
+
+.weapon-number {
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid #fff;
+    padding: 2px 6px;
+    font-size: 7px;
+    color: #ffd700;
+    min-width: 20px;
+    text-align: center;
+}
+
+.weapon-ui-item.active .weapon-number {
+    background: rgba(255, 215, 0, 0.3);
+    border-color: #ffd700;
+}
+
+.weapon-name {
+    color: inherit;
+}
+
+/* Shop Button */
+#shopButton {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    z-index: 100;
+    pointer-events: all;
+    font-size: 10px;
+    padding: 10px 15px;
+}
+
+.pixel-button {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 10px;
+    padding: 12px 20px;
+    background: #444;
+    color: #fff;
+    border: 3px solid #fff;
+    cursor: pointer;
+    transition: all 0.1s;
+    text-transform: uppercase;
+    box-shadow: 0 4px 0 #222;
+    pointer-events: all;
+    position: relative;
+    z-index: 301;
+}
+
+.pixel-button:hover {
+    background: #555;
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #222;
+}
+
+.pixel-button:active {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 #222;
+}
+
+/* Shop Modal */
+.modal {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.9);
+    z-index: 200;
+    pointer-events: all;
+}
+
+.modal.active {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-content {
+    background: #222;
+    border: 4px solid #fff;
+    padding: 30px;
+    max-width: 600px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 0 30px rgba(255, 255, 255, 0.3);
+}
+
+.modal-content h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #ffd700;
+    font-size: 16px;
+    text-shadow: 2px 2px 0 #000;
+}
+
+/* Shop Tabs */
+.shop-tabs {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.shop-tab {
+    font-size: 10px;
+    padding: 10px 20px;
+    background: #333;
+    color: #aaa;
+    border: 2px solid #555;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.shop-tab:hover {
+    background: #444;
+    color: #fff;
+}
+
+.shop-tab.active {
+    background: #ffd700;
+    color: #000;
+    border-color: #ffd700;
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+}
+
+.shop-notification {
+    background: rgba(255, 0, 0, 0.9);
+    border: 2px solid #ff0000;
+    padding: 10px 20px;
+    margin-bottom: 20px;
+    text-align: center;
+    color: #fff;
+    font-size: 12px;
+    text-shadow: 1px 1px 0 #000;
+    box-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+    font-family: 'Press Start 2P', cursive;
+}
+
+.shop-notification.hidden {
+    display: none;
+}
+
+#shopItems {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.shop-item {
+    background: #333;
+    border: 2px solid #555;
+    padding: 15px;
+    text-align: center;
+}
+
+.item-name {
+    font-size: 12px;
+    color: #ffd700;
+    margin-bottom: 8px;
+}
+
+.item-desc {
+    font-size: 8px;
+    color: #aaa;
+    margin-bottom: 10px;
+    line-height: 1.4;
+}
+
+.item-price {
+    font-size: 10px;
+    color: #ffd700;
+    margin-bottom: 10px;
+}
+
+.buy-button {
+    width: 100%;
+    font-size: 8px;
+    padding: 8px;
+}
+
+/* Buffs */
+#buffs {
+    position: absolute;
+    top: 280px;
+    right: 20px;
+    z-index: 100;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    max-width: 200px;
+}
+
+.buff-item {
+    background: rgba(0, 255, 0, 0.2);
+    border: 2px solid #0f0;
+    padding: 5px 10px;
+    font-size: 8px;
+    color: #0f0;
+    text-shadow: 1px 1px 0 #000;
+}
+
+/* Screen Overlays */
+.screen-overlay {
+    /* Скрываем по умолчанию до определения языка (п. 1.15) */
+    /* ВАЖНО: display будет установлен через JS после определения языка */
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.95);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 300;
+    pointer-events: all;
+}
+
+.screen-overlay * {
+    pointer-events: auto;
+}
+
+.screen-overlay.hidden {
+    display: none;
+}
+
+.title {
+    font-size: 32px;
+    color: #ff4444;
+    text-shadow: 4px 4px 0 #000, 0 0 20px #ff4444;
+    margin-bottom: 20px;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+.subtitle {
+    font-size: 14px;
+    color: #ffd700;
+    margin-bottom: 50px;
+    text-shadow: 2px 2px 0 #000;
+}
+
+#pauseScreen .pixel-button {
+    margin-top: 10px;
+}
+
+#pauseScreen .pixel-button:first-of-type {
+    margin-top: 20px;
+}
+
+.controls-info {
+    font-size: 10px;
+    color: #aaa;
+    margin-bottom: 40px;
+    line-height: 2;
+    text-align: center;
+}
+
+#gameOver h1 {
+    font-size: 48px;
+    margin-bottom: 30px;
+}
+
+#finalStats {
+    font-size: 12px;
+    color: #ffd700;
+    margin-bottom: 30px;
+    text-align: center;
+    line-height: 2;
+}
+
+/* Wave Announcement */
+/* Wave Info Display (постоянный) */
+.wave-info-display {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    pointer-events: none;
+    background: rgba(0, 0, 0, 0.8);
+    border: 3px solid #ffd700;
+    padding: 12px 24px;
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
+}
+
+.wave-info-text {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 12px;
+    color: #ffd700;
+    text-shadow: 2px 2px 0 #000;
+}
+
+#waveNumberText {
+    color: #ffd700;
+}
+
+#waveTimeText {
+    color: #00ffff;
+}
+
+.wave-announcement {
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 32px;
+    color: #ff4444;
+    text-shadow: 4px 4px 0 #000, 0 0 30px #ff4444;
+    z-index: 150;
+    pointer-events: none;
+    animation: wavePulse 0.5s ease-out;
+}
+
+.wave-announcement.hidden {
+    display: none;
+}
+
+@keyframes wavePulse {
+    0% {
+        transform: translate(-50%, -50%) scale(0.5);
+        opacity: 0;
+    }
+    50% {
+        transform: translate(-50%, -50%) scale(1.2);
+        opacity: 1;
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+    }
+}
+
+/* Vignette */
+#vignette {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 75;
+    opacity: 0;
+    background: radial-gradient(circle at center, transparent 0%, rgba(255, 0, 0, 0.4) 70%, rgba(200, 0, 0, 0.6) 100%);
+    transition: opacity 2s ease-out;
+}
+
+#vignette.active {
+    opacity: 1;
+    transition: opacity 0s;
+}
+
+/* Scrollbar for modal */
+.modal-content::-webkit-scrollbar {
+    width: 10px;
+}
+
+.modal-content::-webkit-scrollbar-track {
+    background: #111;
+}
+
+.modal-content::-webkit-scrollbar-thumb {
+    background: #555;
+    border: 2px solid #111;
+}
+
+.modal-content::-webkit-scrollbar-thumb:hover {
+    background: #666;
+}
+
+/* Info Panels */
+.info-panel {
+    position: absolute;
+    background: rgba(0, 0, 0, 0.85);
+    border: 2px solid #fff;
+    z-index: 90;
+    pointer-events: all;
+    min-width: 200px;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+}
+
+#questPanel {
+    top: 70px;
+    left: 20px;
+}
+
+#instructionsPanel {
+    top: 180px;
+    left: 20px;
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: rgba(255, 255, 255, 0.1);
+    border-bottom: 2px solid #fff;
+    cursor: pointer;
+}
+
+.panel-title {
+    font-size: 10px;
+    color: #ffd700;
+    text-shadow: 1px 1px 0 #000;
+}
+
+.panel-toggle {
+    background: transparent;
+    border: 2px solid #fff;
+    color: #fff;
+    font-size: 12px;
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    font-family: 'Press Start 2P', cursive;
+    transition: all 0.1s;
+}
+
+.panel-toggle:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.panel-content {
+    padding: 10px 12px;
+    font-size: 8px;
+    color: #fff;
+    line-height: 1.6;
+}
+
+.panel-content.hidden {
+    display: none;
+}
+
+.quest-text {
+    color: #fff;
+    margin-bottom: 5px;
+    text-shadow: 1px 1px 0 #000;
+}
+
+.quest-progress {
+    color: #ffd700;
+    text-shadow: 1px 1px 0 #000;
+    font-weight: bold;
+}
+
+.instructions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.instruction-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.instruction-item .key {
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid #fff;
+    padding: 2px 6px;
+    font-size: 7px;
+    color: #ffd700;
+    min-width: 40px;
+    text-align: center;
+}

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="3D шутер в стиле Doom с брейнротами врагами. Уничтожайте врагов, собирайте монеты и покупайте лекарства в аптеке!">
+    <title>Брейнрот Дум - Яндекс Игры</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="gameContainer">
+        <canvas id="gameCanvas"></canvas>
+        
+        <!-- UI Overlay -->
+        <div id="ui">
+            <!-- Health Bar -->
+            <div id="healthBar">
+                <div class="stat-label">HP</div>
+                <div class="bar-container">
+                    <div id="healthFill" class="bar-fill"></div>
+                    <div class="bar-text" id="healthText">100/100</div>
+                </div>
+            </div>
+            
+            <!-- Coins -->
+            <div id="coins">
+                <span class="coin-icon">🪙</span>
+                <span id="coinCount">0</span>
+            </div>
+            
+            <!-- Minimap -->
+            <div id="minimap">
+                <canvas id="minimapCanvas"></canvas>
+            </div>
+            
+            <!-- Crosshair -->
+            <div id="crosshair"></div>
+            
+            <!-- Wave Announcement -->
+            <div id="waveAnnouncement" class="wave-announcement hidden"></div>
+            
+            <!-- Wave Info Display (постоянный) -->
+            <div id="waveInfoDisplay" class="wave-info-display">
+                <div class="wave-info-text">
+                    <span id="waveNumberText">WAVE 0</span>
+                    <span id="waveTimeText">00:00</span>
+                </div>
+            </div>
+            
+            <!-- Quest Panel -->
+            <div id="questPanel" class="info-panel">
+                <div class="panel-header">
+                    <span class="panel-title">ЗАДАНИЕ</span>
+                </div>
+                <div id="questContent" class="panel-content">
+                    <div id="questText" class="quest-text">Убейте всех врагов</div>
+                    <div id="questProgress" class="quest-progress">0 / 0</div>
+                </div>
+            </div>
+            
+            <!-- Instructions Panel (always visible) -->
+            <div id="instructionsPanel" class="info-panel">
+                <div class="panel-header">
+                    <span class="panel-title">УПРАВЛЕНИЕ</span>
+                </div>
+                <div id="instructionsContent" class="panel-content">
+                    <div class="instructions-list">
+                        <div class="instruction-item"><span class="key">ЦФЫВ</span> - Движение</div>
+                        <div class="instruction-item"><span class="key">Мышь</span> - Поворот камеры</div>
+                        <div class="instruction-item"><span class="key">ЛКМ</span> - Атака</div>
+                        <div class="instruction-item"><span class="key">У</span> - Магазин</div>
+                        <div class="instruction-item"><span class="key">Ь</span> - Мини-карта</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Weapon Display -->
+            <div id="weapon">
+                <div id="weaponContainer">
+                    <!-- Оружие будет динамически добавляться сюда -->
+                </div>
+                <div class="ammo" id="ammoDisplay">∞</div>
+            </div>
+            
+            <!-- Weapons UI -->
+            <div id="weaponsUI" class="weapons-ui">
+                <!-- Список оружия будет динамически добавляться сюда -->
+            </div>
+            
+            <!-- Enemy UI Canvas -->
+            <canvas id="enemyUICanvas"></canvas>
+            
+            <!-- Vignette -->
+            <div id="vignette"></div>
+            
+            <!-- Shop Button -->
+            <button id="shopButton" class="pixel-button">МАГАЗИН [У]</button>
+            
+            <!-- Shop Modal -->
+            <div id="shopModal" class="modal">
+                <div class="modal-content">
+                    <h2 class="pixel-text">МАГАЗИН</h2>
+                    <div class="shop-tabs">
+                        <button id="shopTabWeapons" class="shop-tab active pixel-button">ОРУЖИЕ</button>
+                        <button id="shopTabBuffs" class="shop-tab pixel-button">БАФФЫ</button>
+                    </div>
+                    <div id="shopItems">
+                        <!-- Shop items will be generated dynamically -->
+                    </div>
+                    <button id="closeShop" class="pixel-button">Закрыть [У]</button>
+                </div>
+            </div>
+            
+            <!-- Buffs Display -->
+            <div id="buffs"></div>
+            
+            <!-- Game Over Screen -->
+            <div id="gameOver" class="screen-overlay hidden">
+                <h1 id="gameOverTitle" class="pixel-text"></h1>
+                <p id="finalStats" class="pixel-text"></p>
+                <button id="restartButton" class="pixel-button">Начать заново</button>
+            </div>
+            
+            <!-- Start Screen -->
+            <div id="startScreen" class="screen-overlay">
+                <h1 class="pixel-text title">БРЕЙНРОТ ДУМ</h1>
+                <p class="pixel-text subtitle">Уничтожьте всех брейнротов!</p>
+                <div class="controls-info pixel-text">
+                    <p>ЦФЫВ - Движение</p>
+                    <p>Мышь - Поворот камеры</p>
+                    <p>ЛКМ - Стрелять</p>
+                    <p>У - Магазин</p>
+                    <p>Ь - Показать/скрыть мини-карту</p>
+                </div>
+                <button id="startButton" class="pixel-button">НАЧАТЬ ИГРУ</button>
+            </div>
+            
+            <!-- Pause Screen -->
+            <div id="pauseScreen" class="screen-overlay hidden">
+                <h1 class="pixel-text">ПАУЗА</h1>
+                <p class="pixel-text subtitle">Игра приостановлена</p>
+                <button id="resumeButton" class="pixel-button">Продолжить</button>
+                <button id="restartFromPauseButton" class="pixel-button">Начать заново</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- SDK Яндекс Игр -->
+    <script src="/sdk.js"></script>
+    <!-- Three.js (локальная версия для Яндекс Игр) -->
+    <script src="three.min.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
